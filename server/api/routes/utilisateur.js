@@ -3,6 +3,7 @@ const express = require('express');
 const utilRouter = express.Router()
 const jwt = require('jsonwebtoken');
 const Utilisateur = require('../../model/Utilisateur');
+const HelperClass = require('../../helper/HelperClass');
 require('dotenv/config');
 const bcrypt = require('bcrypt');
 
@@ -20,7 +21,11 @@ utilRouter.get('/', async(req, res)=>{
         res.json(utilisateurs);
     } catch (err) {
         /*Returns error as json object if any */
-        res.json({message: err});
+        res.json(
+            {
+                message: err
+            }
+        );
     }
 });
 
@@ -48,34 +53,46 @@ utilRouter.get('/login', async(req, res)=>{
                     /*Generating the token for the user. This token will
                     be used to give the user access to different routes
                     on the system*/
-                    const token = jwt.sign({
-                        _id: utilisateur._id,
-                        nom: utilisateur.nom,
-                        postnom: utilisateur.postnom,
-                        email: utilisateur.email,
-                        numero_tel: utilisateur.numero_tel,
-                        role: utilisateur.numero_tel,
-                        date_de_creation: utilisateur.date_de_creation
-                        
-                    }, process.env.SECRET);
+                    const token = jwt.sign(
+                        {
+                            _id: utilisateur._id,
+                            nom: utilisateur.nom,
+                            postnom: utilisateur.postnom,
+                            email: utilisateur.email,
+                            numero_tel: utilisateur.numero_tel,
+                            role: utilisateur.numero_tel,
+                            date_de_creation: utilisateur.date_de_creation
+                        }, process.env.SECRET);
                      /* return back the token as a json object if the
                      user has been found*/
                     res.json(token);
                 }else{
                     /*Wrong input have been provided so the user is prompt
                     with the below message*/
-                    res.json({message: 'Identifiant incorrect!'});
+                    res.json(
+                        {
+                            message: 'Identifiant incorrect!'
+                        }
+                    );
                 } 
             });
         }else{
             /*Wrong input have been provided so the user is prompt
             with the below message*/
-            res.json({message: 'Identifiant incorrect!'});
+            res.json(
+                {
+                    message: 'Identifiant incorrect!'
+                }
+            );
         }
     } catch (err) {
         /*For any other error that may arise this block will send it 
         back as a json object*/
-        res.json({message: err});
+        res.json(
+            {
+                message: err
+            }
+        );
     }
 });
 
@@ -103,7 +120,11 @@ utilRouter.patch('/:userID', async (req, res)=>{
         res.status(201).json(updateUser);
     } catch (error) {
         //Return back an error message if any
-        res.json({message: `Error survenue, l'utilisateur n'a pas pu étre modifié!`});
+        res.json(
+            {
+                message: `Error survenue, l'utilisateur n'a pas pu étre modifié!`
+            }
+        );
     }
 
 });
@@ -114,7 +135,7 @@ utilRouter.patch('/password/:userID', async (req, res) =>{
     const newPassword = req.body.mots_de_passe;
     console.log(`new password ${newPassword}`);
     //Hashing the new password before saving it into the database
-    const newHashedPassword = hashPassword(newPassword);
+    const newHashedPassword = HelperClass.hashPassword(newPassword);
     console.log(`new hashed password ${newHashedPassword}`);
     try {
         /*Finding the user to be updated
@@ -142,7 +163,11 @@ utilRouter.patch('/password/:userID', async (req, res) =>{
     } catch (error) {
         /*For any other error that may arise this block will send it 
         back as a json object*/
-        res.json({message: err});
+        res.json(
+            {
+                message: error
+            }
+        );
     }
 });
 
@@ -150,11 +175,19 @@ utilRouter.patch('/password/:userID', async (req, res) =>{
 utilRouter.delete('/:userID', async (req, res)=>{
     try {
         /*deleting the user with the specified userID.*/
-        const delUser = await Utilisateur.deleteOne({_id: req.params.userID});
+        const delUser = await Utilisateur.deleteOne(
+            {
+                _id: req.params.userID
+            }
+        );
         res.status(201).json(delUser);
     } catch (error) {
         //Return back an error message if any
-        res.json({message: `Erreur survenue, l'utilisateur n'a pas pu étre supprimé!`});
+        res.json(
+            {
+                message: `Erreur survenue, l'utilisateur n'a pas pu étre supprimé!`
+            }
+        );
     }
 
 });
@@ -162,7 +195,7 @@ utilRouter.delete('/:userID', async (req, res)=>{
 //creating a user
 utilRouter.post('/', async(req, res)=>{
     //Hash the password
-    const pass = hashPassword(req.body.mots_de_passe);
+    const pass = HelperClass.hashPassword(req.body.mots_de_passe);
 
     /*Creating a new user. NB!!! The other field that are not specified
     here will such as user role and creating date will be generated
@@ -182,22 +215,23 @@ utilRouter.post('/', async(req, res)=>{
         if(savedUser){
             /*Return a json object specifying the the user has been
             successfully saved with a 200 sucess status */
-            res.status(200).json({message: 'Utilisateur ajouté avec succès!'});
-        } 
+            res.status(201).json(
+                {
+                    message: 'Utilisateur ajouté avec succès!'
+                }
+            );
+        } else{
+            res.json(
+                {
+                    message: `Oops; l'operation n'a pas étè éffectuée`
+                }
+            );
+        }
     } catch (err) {
         /*For any other error that may arise this block will send it 
         back as a json object*/
         res.json({message: err});
     }
 });
-
-//Helper method for hashing a password
-function hashPassword(password){
-    //Generating the salt
-    const salt = bcrypt.genSaltSync(SALT_ROUNDS);
-    //Generating the hashed password
-    const hash = bcrypt.hashSync(password, salt);
-    return hash;
-}
 
 module.exports = utilRouter;
