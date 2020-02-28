@@ -7,10 +7,6 @@ const HelperClass = require('../../helper/HelperClass');
 require('dotenv/config');
 const bcrypt = require('bcrypt');
 
-/*Initializing the salt rounds to be used with bcrypt for 
-generating the hashed password.*/
-const SALT_ROUNDS = 10;
-
 //Retrieve all users from the database.
 utilRouter.get('/', async(req, res)=>{
     try {

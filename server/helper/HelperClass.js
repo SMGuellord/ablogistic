@@ -1,4 +1,7 @@
 const bcrypt = require('bcrypt');
+/*Initializing the salt rounds to be used with bcrypt for 
+generating the hashed password.*/
+const SALT_ROUNDS = 10;
 
 class HelperClass {
     //Helper method for hashing a password
