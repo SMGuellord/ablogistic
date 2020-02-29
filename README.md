@@ -21,5 +21,5 @@ When the server is running you should see something like this
 { message: 'App running on port 5000' }
 { message: 'Application connectée à la base des données' }
 
-Congratulatinons!!! you are set to start testing the application.
-N.B!!! You can user Postnam or any tool of your choice to send requests to the server
+Congratulations!!! you are set to start testing the application.
+N.B!!! You can use Postnam or any tool of your choice to send requests to the server
