@@ -30,7 +30,6 @@ class HelperClass {
                 if(err){
                     /*If the user has not authorization token can not
                     be verified send back the forbidden status code*/
-                    console.log(user);
                     res.sendStatus(403);
                 }else{
                     req.user = user;

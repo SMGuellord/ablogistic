@@ -7,6 +7,9 @@ const HelperClass = require('../../helper/HelperClass');
 require('dotenv/config');
 const bcrypt = require('bcrypt');
 
+const app = express();
+const refreshTokens = [];
+
 //Retrieve all users from the database.
 utilRouter.get('/', HelperClass.verifyAuthJwt, async(req, res)=>{
     try {
@@ -46,22 +49,37 @@ utilRouter.get('/login', async(req, res)=>{
             bcrypt.compare(mots_de_passe, hash)
             .then(result =>{
                 if(result){
+
+                    const user = {
+                        _id: utilisateur._id,
+                        nom: utilisateur.nom,
+                        postnom: utilisateur.postnom,
+                        email: utilisateur.email,
+                        numero_tel: utilisateur.numero_tel,
+                        role: utilisateur.role,
+                        date_de_creation: utilisateur.date_de_creation
+                    }
+
                     /*Generating the token for the user. This token will
                     be used to give the user access to different routes
                     on the system*/
-                    const token = jwt.sign(
-                        {
-                            _id: utilisateur._id,
-                            nom: utilisateur.nom,
-                            postnom: utilisateur.postnom,
-                            email: utilisateur.email,
-                            numero_tel: utilisateur.numero_tel,
-                            role: utilisateur.role,
-                            date_de_creation: utilisateur.date_de_creation
-                        }, process.env.SECRET);
+                    const token = generateSignedToken(user, process.env.SECRET, {expiresIn: process.env.TOKEN_EXPIRATION_TIME});
+
+                    /*Generating a refresh token that will replace the existing one
+                    to prevent permant account hijack*/
+                    const refreshtoken = generateSignedToken(user, process.env.REFRESH_SECRET);
+
+                    //Saving the refresh token into the refreshTokens array
+                    refreshTokens.push(refreshtoken);
+
                      /* return back the token as a json object if the
                      user has been found*/
-                    res.json(token);
+                    res.json(
+                        {
+                            token,
+                            refreshtoken
+                        }
+                    );
                 }else{
                     /*Wrong input have been provided so the user is prompt
                     with the below message*/
@@ -90,6 +108,58 @@ utilRouter.get('/login', async(req, res)=>{
             }
         );
     }
+});
+
+//Helper function to generate a signed token
+const generateSignedToken = (user, secret, expirationTime) =>{
+    if(expirationTime != null ){
+        return jwt.sign(user, secret, expirationTime);
+    }else{
+        return jwt.sign(user, secret);
+    }
+}
+
+//Generating a refresh token
+app.post('/token', (req, res) => {
+    const {currentToken} = req.body;
+    console.log('Inside refresh token');
+    if(!currentToken){
+        return res.sendStatus(401);
+    }else if(!refreshTokens.includes(currentToken)){
+        return res.sendStatus(403);
+    }
+
+    jwt.verify(currentToken, process.env.REFRESH_SECRET, (err, user) => {
+        if(err){
+            return res.sendStatus(403);
+        }
+    });
+
+    const token = generateSignedToken(
+        {
+            _id: utilisateur._id,
+            nom: utilisateur.nom,
+            postnom: utilisateur.postnom,
+            email: utilisateur.email,
+            numero_tel: utilisateur.numero_tel,
+            role: utilisateur.role,
+            date_de_creation: utilisateur.date_de_creation
+        }, process.env.SECRET, {expiresIn: process.env.TOKEN_EXPIRATION_TIME});
+
+    res.json({token });  
+});
+
+//User logout
+utilRouter.post('/logout', (req, res) => {
+    const {token} = req.body;
+    /*This ligne will filter out the current token from the
+    refreshTokens array*/
+    refreshTokens = refreshTokens.filter(t => token !== t);
+    res.send(
+        {
+            message: 'Deconnecté avec succés' 
+        }
+    );
 });
 
 //Updating a user
@@ -122,7 +192,6 @@ utilRouter.patch('/:userID', HelperClass.verifyAuthJwt, async (req, res)=>{
             }
         );
     }
-
 });
 
 //Changing the user's password
