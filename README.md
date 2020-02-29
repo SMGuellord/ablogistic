@@ -1,6 +1,6 @@
 # ablogistic
 
-Process to installing the application on your local machine.
+Steps to installing the application on your local machine.
 
 1. Create a new folder. You can give it a name of your choice
 2. Right click on the folder to open the contextual menu
@@ -22,4 +22,4 @@ When the server is running you should see something like this
 { message: 'Application connectée à la base des données' }
 
 Congratulations!!! you are set to start testing the application.
-N.B!!! You can use Postnam or any tool of your choice to send requests to the server
+N.B!!! You can use Postman or any other tool of your choice to send requests to the server
