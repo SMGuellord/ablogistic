@@ -2,8 +2,8 @@
 
 Process to installing the application on your local machine.
 
-1. Create a new folder, you can give a name of your choice
-2. Right click on the folder the open the contextual menu
+1. Create a new folder. You can give it a name of your choice
+2. Right click on the folder to open the contextual menu
 3. Left click on Open with Visual Studio Code
 4. Open Visual Studio Code terminal by using ctrl + ` or by clicking on Terminal in the toolbar
 5. Once the terminal is opened type in or copy paste the command below
@@ -22,3 +22,4 @@ When the server is running you should see something like this
 { message: 'Application connectée à la base des données' }
 
 Congratulatinons!!! you are set to start testing the application.
+N.B!!! You can user Postnam or any tool of your choice to send requests to the server
