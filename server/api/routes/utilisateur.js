@@ -8,7 +8,7 @@ require('dotenv/config');
 const bcrypt = require('bcrypt');
 
 //Retrieve all users from the database.
-utilRouter.get('/', async(req, res)=>{
+utilRouter.get('/', HelperClass.verifyAuthJwt, async(req, res)=>{
     try {
         /*The find function will return all the users found in
         the database*/
@@ -56,7 +56,7 @@ utilRouter.get('/login', async(req, res)=>{
                             postnom: utilisateur.postnom,
                             email: utilisateur.email,
                             numero_tel: utilisateur.numero_tel,
-                            role: utilisateur.numero_tel,
+                            role: utilisateur.role,
                             date_de_creation: utilisateur.date_de_creation
                         }, process.env.SECRET);
                      /* return back the token as a json object if the
@@ -93,7 +93,7 @@ utilRouter.get('/login', async(req, res)=>{
 });
 
 //Updating a user
-utilRouter.patch('/:userID', async (req, res)=>{
+utilRouter.patch('/:userID', HelperClass.verifyAuthJwt, async (req, res)=>{
     try {
         /*Upating the user with the specified userID.
         since all the field will be displayed to the user for updating
@@ -126,7 +126,7 @@ utilRouter.patch('/:userID', async (req, res)=>{
 });
 
 //Changing the user's password
-utilRouter.patch('/password/:userID', async (req, res) =>{
+utilRouter.patch('/password/:userID', HelperClass.verifyAuthJwt, async (req, res) =>{
     //Getting the new password from the request's body
     const newPassword = req.body.mots_de_passe;
     console.log(`new password ${newPassword}`);
@@ -168,8 +168,13 @@ utilRouter.patch('/password/:userID', async (req, res) =>{
 });
 
 //Deleting a user
-utilRouter.delete('/:userID', async (req, res)=>{
+utilRouter.delete('/:userID', HelperClass.verifyAuthJwt, async (req, res)=>{
     try {
+        const { role } = req.user;
+        if( role !== 'admin'){
+            return res.sendStatus(403);
+        }
+
         /*deleting the user with the specified userID.*/
         const delUser = await Utilisateur.deleteOne(
             {
@@ -189,7 +194,7 @@ utilRouter.delete('/:userID', async (req, res)=>{
 });
 
 //creating a user
-utilRouter.post('/', async(req, res)=>{
+utilRouter.post('/', HelperClass.verifyAuthJwt, async(req, res)=>{
     //Hash the password
     const pass = HelperClass.hashPassword(req.body.mots_de_passe);
 

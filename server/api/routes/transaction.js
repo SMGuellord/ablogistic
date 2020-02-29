@@ -7,7 +7,7 @@ const bcrypt = require('bcrypt');
 
 
 //Getting all the transactions from the database
-transactionRouter.get('/', async(req, res)=>{
+transactionRouter.get('/', HelperClass.verifyAuthJwt,  async(req, res)=>{
     try{
         //Reading all the transactions present in the database
         const transactions = await Transaction.find();
@@ -20,7 +20,7 @@ transactionRouter.get('/', async(req, res)=>{
 });
 
 //Getting the transaction by origin and code
-transactionRouter.get('/specific', async (req, res) =>{
+transactionRouter.get('/specific', HelperClass.verifyAuthJwt, async (req, res) =>{
     try{
         const {code, provenance } = req.body;
         /*Retrieving the transation that meets the specified
@@ -40,8 +40,7 @@ transactionRouter.get('/specific', async (req, res) =>{
 });
 
 //Getting transactions by origin
-/*!!!!!!!!!!!!!!!!!!!!!!!Bug!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*/
-transactionRouter.get('/provenance', async(req, res) =>{
+transactionRouter.get('/provenance', HelperClass.verifyAuthJwt, async(req, res) =>{
     try{
         /*Retrieving all the transations that meet the
         specified criteria*/
@@ -64,7 +63,7 @@ transactionRouter.get('/provenance', async(req, res) =>{
 });
 
 //Getting the transaction by id
-transactionRouter.get('/:transactionID', async(req, res) =>{
+transactionRouter.get('/:transactionID', HelperClass.verifyAuthJwt, async(req, res) =>{
     try{
         //Retrieving the transation that has as specific ID 
         const transaction = await Transaction.findById(req.params.transactionID);
@@ -77,7 +76,7 @@ transactionRouter.get('/:transactionID', async(req, res) =>{
 });
 
 //Deleting a transaction from the database
-transactionRouter.delete('/:transactionID', async (req, res) =>{
+transactionRouter.delete('/:transactionID', HelperClass.verifyAuthJwt, async (req, res) =>{
     try {
         //Deleting the transaction with the specified id
         const deletedTransaction = await Transaction.deleteOne(
@@ -105,7 +104,7 @@ transactionRouter.delete('/:transactionID', async (req, res) =>{
 });
 
 //Updating a transaction
-transactionRouter.patch('/:transactionID', async (req, res) =>{
+transactionRouter.patch('/:transactionID', HelperClass.verifyAuthJwt, async (req, res) =>{
     try {
         const updateTransaction = await Transaction.updateOne(
             {
@@ -141,7 +140,7 @@ transactionRouter.patch('/:transactionID', async (req, res) =>{
 });
 
 //Submitting a transactions
-transactionRouter.post('/', async (req, res) =>{
+transactionRouter.post('/', HelperClass.verifyAuthJwt, async (req, res) =>{
     //Hashing the code
     // const hashedCode = HelperClass.hashPassword(req.body.code);
 
