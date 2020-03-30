@@ -23,3 +23,6 @@ When the server is running you should see something like this
 
 Congratulations!!! you are set to start testing the application.
 N.B!!! You can use Postman or any other tool of your choice to send requests to the server
+
+node v12.16.1
+npm 6.14.4
