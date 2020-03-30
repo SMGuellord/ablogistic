@@ -1,6 +1,6 @@
 <template>
   <div class="home">
-    <h1>Home page</h1>
+    <h1 class="grey--text">Accueil</h1>
   </div>
 </template>
 

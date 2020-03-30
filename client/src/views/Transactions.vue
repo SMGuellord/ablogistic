@@ -1,6 +1,6 @@
 <template>
   <div class="transactions">
-    <h1>Transactions page</h1>
+    <h1 class="grey--text">Transactions</h1>
   </div>
 </template>
 

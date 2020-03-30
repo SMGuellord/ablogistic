@@ -4,7 +4,8 @@ Author: MG Sumba*/
 <template>
   <v-card>
     <!-- The app bar starts here -->
-    <v-app-bar app>
+    <v-app-bar app
+    height="80">
       <!-- App bar icon starts here -->
       <v-app-bar-nav-icon
       class="grey--text" 

@@ -1,6 +1,6 @@
 <template>
   <div class="retrait">
-    <h1>Retrait page</h1>
+    <h1 class="grey--text">Retrait</h1>
   </div>
 </template>
 

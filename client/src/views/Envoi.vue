@@ -1,10 +1,10 @@
 <template>
-  <div class="envoi mx-10">
-    <h1>Envoi</h1>
+  <div class="envoi mx-10 justify-center">
+    <h1 class="grey--text">Envoi</h1>
 
     <v-row
       align="alignment"
-      :justify="justify"
+      justify="center"
       >
       <v-col cols="6">
         <template>
@@ -13,14 +13,18 @@
               v-model="nomExpediteur"
               :error-messages="nomExpediteurErrors"
               label="Expediteur"
+              single-line
+              outlined
               required
               @input="$v.nomExpediteur.$touch()"
               @blur="$v.nomExpediteur.$touch()"
             ></v-text-field>
             <v-text-field
               v-model="nomBénéficier"
-              :error-messages="BénéficierErrors"
+              :error-messages="nomBénéficierErrors"
               label="Bénéficier"
+              single-line
+              outlined
               required
               @input="$v.nomBénéficier.$touch()"
               @blur="$v.nomBénéficier.$touch()"
@@ -29,6 +33,8 @@
               v-model="montant"
               :error-messages="montantErrors"
               label="Montant"
+              single-line
+              outlined
               required
               @input="$v.montant.$touch()"
               @blur="$v.montant.$touch()"
@@ -38,6 +44,8 @@
               :items="devise"
               :error-messages="deviseSelectErrors"
               label="Devise"
+              single-line
+              outlined
               required
               @change="$v.deviseSelect.$touch()"
               @blur="$v.deviseSelect.$touch()"
@@ -48,6 +56,8 @@
               :items="Destination"
               :error-messages="destinationSelectErrors"
               label="Destination"
+              single-line
+              outlined
               required
               @change="$v.destinationSelect.$touch()"
               @blur="$v.destinationSelect.$touch()"
@@ -57,7 +67,9 @@
               v-model="provenanceSelect"
               :items="Provenance"
               :error-messages="provenanceSelectErrors"
-              label="Devise"
+              label="Provenance"
+              single-line
+              outlined
               required
               @change="$v.provenanceSelect.$touch()"
               @blur="$v.provenanceSelect.$touch()"
@@ -67,6 +79,8 @@
               v-model="code"
               :error-messages="codeErrors"
               label="Code"
+              single-line
+              outlined
               required
               @input="$v.code.$touch()"
               @blur="$v.code.$touch()"
@@ -76,13 +90,15 @@
               v-model="intérêt"
               :error-messages="intérêtErrors"
               label="Intérêt"
+              single-line
+              outlined
               required
               @input="$v.intérêt.$touch()"
               @blur="$v.intérêt.$touch()"
             ></v-text-field>
 
             <v-btn class="mr-4 primary" @click="submit">Confirmer Le Transfert</v-btn>
-            <v-btn class="danger" @click="clear">Annuler</v-btn>
+            <v-btn class="text-danger" @click="clear">Annuler</v-btn>
           </form>
         </template>
       </v-col>
@@ -102,45 +118,85 @@
       name: { required, maxLength: maxLength(10) },
       email: { required, email },
       select: { required },
+
+      nomExpediteur:{required},
+      nomBénéficier: {required},
+      montant: {required},
+      deviseSelect: {required},
+      destinationSelect: {required},
+      provenanceSelect: {required},
+      code: {required},
+      intérêt: {required},
+      devise: {required}
     },
 
     data: () => ({
-      name: '',
-      email: '',
-      select: null,
-      items: [
+      nomExpediteur: '',
+      nomBénéficier: '',
+      montant: '',
+      deviseSelect: null,
+      destinationSelect: null,
+      provenanceSelect: null,
+      code: '',
+      intérêt: '',
+      devise: [
         'Dollars',
         'Rands',
         'Franc',
       ],
-      checkbox: false,
     }),
 
     computed: {
-      checkboxErrors () {
+
+      nomExpediteurErrors(){
         const errors = []
-        if (!this.$v.checkbox.$dirty) return errors
-        !this.$v.checkbox.checked && errors.push('You must agree to continue!')
+        if (!this.$v.nomExpediteur.$dirty) return errors
+        !this.$v.nomExpediteur.required && errors.push('La devise est requise')
         return errors
       },
-      selectErrors () {
+       destinationSelectErrors () {
         const errors = []
-        if (!this.$v.select.$dirty) return errors
-        !this.$v.select.required && errors.push('Item is required')
+        if (!this.$v.destinationSelect.$dirty) return errors
+        !this.$v.destinationSelect.required && errors.push('La destination est requise')
         return errors
       },
-      nameErrors () {
+      provenanceSelectErrors () {
         const errors = []
-        if (!this.$v.name.$dirty) return errors
-        !this.$v.name.maxLength && errors.push('Name must be at most 10 characters long')
-        !this.$v.name.required && errors.push('Name is required.')
+        if (!this.$v.provenanceSelect.$dirty) return errors
+        !this.$v.provenanceSelect.required && errors.push('La provenance est requise')
         return errors
       },
-      emailErrors () {
+      nomBénéficierErrors () {
         const errors = []
-        if (!this.$v.email.$dirty) return errors
-        !this.$v.email.email && errors.push('Must be valid e-mail')
-        !this.$v.email.required && errors.push('E-mail is required')
+        if (!this.$v.nomBénéficier.$dirty) return errors
+        !this.$v.nomBénéficier.required && errors.push(`L'intérêt à payer est requis.`)
+        return errors
+      },
+
+      deviseSelectErrors () {
+        const errors = []
+        if (!this.$v.deviseSelect.$dirty) return errors
+        !this.$v.deviseSelect.required && errors.push('La devise est requise')
+        return errors
+      },
+      intérêtErrors () {
+        const errors = []
+        if (!this.$v.intérêt.$dirty) return errors
+        !this.$v.intérêt.required && errors.push(`L'intérêt à payer est requis.`)
+        return errors
+      },
+
+      montantErrors(){
+        const errors = []
+        if (!this.$v.montant.$dirty) return errors
+        !this.$v.montant.required && errors.push('Le montant est requis ')
+        return errors
+      },
+
+       codeErrors(){
+        const errors = []
+        if (!this.$v.code.$dirty) return errors
+        !this.$v.code.required && errors.push('Le code est requis ')
         return errors
       },
     },
@@ -151,10 +207,14 @@
       },
       clear () {
         this.$v.$reset()
-        this.name = ''
-        this.email = ''
-        this.select = null
-        this.checkbox = false
+        this.nomExpediteur= ''
+        this.nomBénéficier= ''
+        this.montant= ''
+        this.deviseSelect= null
+        this.destinationSelect= null
+        this.provenanceSelect= null
+        this.code= ''
+        this.intérêt= ''
       },
     },
   }
